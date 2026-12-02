@@ -21,4 +21,4 @@ jobs:
       - name: Benchmark quality gate (selective vs full, injected faults)
         # Offline, deterministic (fixture backend) — exits non-zero if any
         # success criterion fails, false-negative bound included.
-        run: python benchmark/run_benchmark.py
+        run: replaygate benchmark

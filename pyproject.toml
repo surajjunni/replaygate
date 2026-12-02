@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "replaygate"
-version = "0.1.0"
+version = "0.1.1"
 description = "Catch quality regressions from prompt and model changes by selectively replaying your agent's real past runs"
 readme = "README.md"
 requires-python = ">=3.12"

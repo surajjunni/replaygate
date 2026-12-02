@@ -8,7 +8,7 @@ from replaygate.graph.dag import DependencyGraph
 from replaygate.models import Cost, RECOMPUTED
 from replaygate.replay.engine import full_replay, selective_replay
 from replaygate.report.verdict import build_verdict, verdict_exit_code
-from benchmark.faults.inject import _make_case
+from replaygate.benchmark.faults.inject import _make_case
 
 EVAL = TerminalSignalEvaluator(target="leaf")
 

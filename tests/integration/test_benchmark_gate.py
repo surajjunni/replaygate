@@ -1,8 +1,8 @@
 """T033: the gate must bite — an all-missing-edge corpus drives false negatives
 up and fails the gate; a normal corpus passes."""
 
-from benchmark.faults.inject import make_corpus
-from benchmark.run_benchmark import SC, _gate, run
+from replaygate.benchmark.faults.inject import make_corpus
+from replaygate.benchmark.run_benchmark import SC, _gate, run
 
 
 def test_normal_corpus_passes_gate():

@@ -6,7 +6,6 @@ import argparse
 import json
 import math
 import sys
-from pathlib import Path
 
 from replaygate.attribute.causal import attribute
 from replaygate.backends.base import UnavailableBackend
@@ -39,18 +38,22 @@ def _pos_int(s: str) -> int:
 DEFAULT_DB = "replaygate.db"
 
 
-def _backend(name: str, prompts: dict, model: str, max_calls):
+def _backend(name: str, prompts: dict, model: str, max_calls, endpoint: str = None):
     if name == "ollama":
-        from replaygate.backends.ollama import OllamaBackend, ollama_available
-        if not ollama_available():
-            print("  [warn] Ollama not reachable; affected nodes will be inconclusive",
-                  file=sys.stderr)
-        return OllamaBackend(model=model, prompts=prompts, max_calls=max_calls)
+        from replaygate.backends.ollama import DEFAULT_HOST, OllamaBackend, ollama_available
+        host = endpoint or DEFAULT_HOST
+        if not ollama_available(host):
+            print(f"  [warn] Ollama not reachable at {host}; affected nodes will be "
+                  "inconclusive", file=sys.stderr)
+        return OllamaBackend(model=model, prompts=prompts, max_calls=max_calls, host=host)
     if name in ("openai", "anthropic"):
         from replaygate.backends.cloud import make_cloud_backend
         # if --model wasn't overridden from the ollama default, use the provider default
         m = None if model == "llama3:latest" else model
-        return make_cloud_backend(name, model=m, prompts=prompts, max_calls=max_calls)
+        # endpoint overrides the full API URL (OpenAI/Anthropic-compatible gateway); None
+        # keeps the provider default.
+        return make_cloud_backend(name, model=m, prompts=prompts, max_calls=max_calls,
+                                  base_url=endpoint)
     return UnavailableBackend()
 
 
@@ -86,7 +89,7 @@ def _cmd_evaluate(args) -> int:
     # a candidate intervention may introduce new prompt ids: merge them into the registry
     prompts = dict(wf.prompts)
     prompts.update(spec.get("prompts", {}))
-    backend = _backend(args.backend, prompts, args.model, args.max_recompute)
+    backend = _backend(args.backend, prompts, args.model, args.max_recompute, args.endpoint)
     evaluator = _evaluator(args.evaluator, args.judge_model)
 
     replay = full_replay if args.mode == "full" else selective_replay
@@ -117,7 +120,7 @@ def _cmd_diff(args) -> int:
     validate_intervention(intervention, graph)
     prompts = dict(wf.prompts)
     prompts.update(spec.get("prompts", {}))
-    backend = _backend(args.backend, prompts, args.model, args.max_recompute)
+    backend = _backend(args.backend, prompts, args.model, args.max_recompute, args.endpoint)
     evaluator = _evaluator(args.evaluator, args.judge_model)
 
     results = [selective_replay(t, graph, intervention, backend, evaluator)
@@ -147,15 +150,7 @@ def _cmd_diff(args) -> int:
 
 
 def _cmd_benchmark(args) -> int:
-    root = Path.cwd()
-    if str(root) not in sys.path:
-        sys.path.insert(0, str(root))
-    try:
-        from benchmark.run_benchmark import main as bench_main
-    except ImportError:
-        print("benchmark package not found; run `python benchmark/run_benchmark.py` "
-              "from the repo root instead", file=sys.stderr)
-        return 2
+    from replaygate.benchmark.run_benchmark import main as bench_main
     return bench_main(["--json"] if args.json else [])
 
 
@@ -176,6 +171,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_ev.add_argument("--backend", choices=["none", "ollama", "openai", "anthropic"], default="none")
     p_ev.add_argument("--evaluator", choices=["signal", "judge"], default="signal")
     p_ev.add_argument("--model", default="llama3:latest", help="recompute model (ollama)")
+    p_ev.add_argument("--endpoint", default=None,
+                      help="backend endpoint override: the ollama server base URL (default "
+                           "http://localhost:11434), or the full API URL for an "
+                           "OpenAI/Anthropic-compatible gateway (e.g. a local vLLM/LiteLLM proxy)")
     p_ev.add_argument("--judge-model", default="llama3:latest")
     p_ev.add_argument("--max-recompute", type=int, default=None,
                       help="cap live recompute calls")
@@ -191,6 +190,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_df.add_argument("--backend", choices=["none", "ollama", "openai", "anthropic"], default="none")
     p_df.add_argument("--evaluator", choices=["signal", "judge"], default="signal")
     p_df.add_argument("--model", default="llama3:latest")
+    p_df.add_argument("--endpoint", default=None,
+                      help="backend endpoint override: the ollama server base URL (default "
+                           "http://localhost:11434), or the full API URL for an "
+                           "OpenAI/Anthropic-compatible gateway (e.g. a local vLLM/LiteLLM proxy)")
     p_df.add_argument("--judge-model", default="llama3:latest")
     p_df.add_argument("--max-recompute", type=int, default=None)
     p_df.add_argument("--margin", type=_nonneg_float, default=0.0,

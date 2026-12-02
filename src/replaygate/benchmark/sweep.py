@@ -6,22 +6,16 @@ topology. This sweep varies both and reports the selective false-negative rate
 (with a 95% CI) per condition, alongside full re-execution's own miss rate
 against INDEPENDENT ground truth (the oracle-quality check).
 
-Run:  python benchmark/sweep.py [--json]
+Run:  python -m replaygate.benchmark.sweep [--json]
 """
 
 from __future__ import annotations
 
 import json
 import sys
-from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parent.parent
-for p in (str(_ROOT), str(_ROOT / "src")):
-    if p not in sys.path:
-        sys.path.insert(0, p)
-
-from benchmark.faults.inject import TOPOLOGIES, make_corpus   # noqa: E402
-from benchmark.run_benchmark import run                       # noqa: E402
+from replaygate.benchmark.faults.inject import TOPOLOGIES, make_corpus
+from replaygate.benchmark.run_benchmark import run
 
 HIDDEN_FRACTIONS = [0.0, 0.1, 0.25, 0.5]
 

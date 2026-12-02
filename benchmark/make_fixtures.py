@@ -11,7 +11,7 @@ for p in (str(_ROOT), str(_ROOT / "src")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from benchmark.faults.inject import case_to_input_dict, make_corpus  # noqa: E402
+from replaygate.benchmark.faults.inject import case_to_input_dict, make_corpus  # noqa: E402
 
 OUT = _ROOT / "benchmark" / "fixtures"
 

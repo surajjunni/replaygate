@@ -1,8 +1,8 @@
 """P1: the false-negative sweep varies topology × hidden-edge frequency and the
 rate scales with hidden-edge frequency (measured vs independent ground truth)."""
 
-from benchmark.faults.inject import TOPOLOGIES
-from benchmark.sweep import HIDDEN_FRACTIONS, sweep
+from replaygate.benchmark.faults.inject import TOPOLOGIES
+from replaygate.benchmark.sweep import HIDDEN_FRACTIONS, sweep
 
 
 def test_sweep_covers_topologies_and_frequencies():

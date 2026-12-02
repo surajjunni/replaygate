@@ -1,7 +1,7 @@
 """Primary quality gate: selective vs full re-execution on injected faults with
 known ground truth. Measures SC-001..SC-004 + the headline false-negative rate.
 
-Run: python benchmark/run_benchmark.py [--json]
+Run: `replaygate benchmark [--json]` (or `python -m replaygate.benchmark.run_benchmark`).
 Exit non-zero if the measured false-negative bound (SC-002) is exceeded —
 the gate must bite (Constitution: Soundness Over Savings)."""
 
@@ -9,23 +9,17 @@ from __future__ import annotations
 
 import json
 import sys
-from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parent.parent
-for p in (str(_ROOT), str(_ROOT / "src")):
-    if p not in sys.path:
-        sys.path.insert(0, p)
-
-from replaygate.attribute.causal import attribute          # noqa: E402
-from replaygate.evaluate.population import wilson_interval  # noqa: E402
-from replaygate.evaluate.quality import TerminalSignalEvaluator  # noqa: E402
-from replaygate.soundness.ledger import reuse_fraction     # noqa: E402
-from replaygate.graph.dag import DependencyGraph           # noqa: E402
-from replaygate.models import ComparisonReport             # noqa: E402
-from replaygate.replay.engine import full_replay, selective_replay  # noqa: E402
-from replaygate.report.verdict import build_verdict        # noqa: E402
-from replaygate.soundness.ledger import false_negative_rate  # noqa: E402
-from benchmark.faults.inject import make_corpus             # noqa: E402
+from replaygate.attribute.causal import attribute
+from replaygate.evaluate.population import wilson_interval
+from replaygate.evaluate.quality import TerminalSignalEvaluator
+from replaygate.soundness.ledger import reuse_fraction
+from replaygate.graph.dag import DependencyGraph
+from replaygate.models import ComparisonReport
+from replaygate.replay.engine import full_replay, selective_replay
+from replaygate.report.verdict import build_verdict
+from replaygate.soundness.ledger import false_negative_rate
+from replaygate.benchmark.faults.inject import make_corpus
 
 # SC targets (spec Success Criteria)
 # call_ratio target is "strictly cheaper than the FAIR single-pass full baseline"

@@ -59,6 +59,9 @@ Here's what every part means:
 - **`--backend ollama`** — which AI actually re-runs the changed steps. `ollama` runs a model on
   your own computer. You can also use `openai` or `anthropic` (put your API key in an environment
   variable; if it's missing, ReplayGate says NOT SURE instead of guessing).
+- **`--endpoint`** (optional) — point at a different server: a remote Ollama host, or any
+  OpenAI/Anthropic-compatible gateway, such as a local vLLM or LiteLLM proxy. Defaults to local
+  Ollama at `http://localhost:11434`.
 
 You'll get a short report:
 

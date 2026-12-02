@@ -5,7 +5,7 @@ import numpy as np
 from replaygate.attribute.causal import attribute
 from replaygate.evaluate.quality import TerminalSignalEvaluator
 from replaygate.graph.dag import DependencyGraph
-from benchmark.faults.inject import _make_case
+from replaygate.benchmark.faults.inject import _make_case
 
 EVAL = TerminalSignalEvaluator(target="leaf")
 
